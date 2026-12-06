@@ -77,6 +77,7 @@ if (argv[2] !== undefined) {
 								}
 								expenses.push(newExpense)
 								await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
+								console.log(`Expense added successfully (ID: ${expenseID})`)
 								expenseID++
 							} else {
 								console.log("amount must be a valid number.");
