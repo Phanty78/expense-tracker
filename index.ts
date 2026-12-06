@@ -2,14 +2,15 @@ interface Expense {
 	id: number;
 	ammount: number;
 	description: string;
-	created_at: Date;
+	created_at: string;
 }
 
 function displayExpenses(): void {
 	console.log("ID  Date        Description  Amount");
 	for (const element of expenses) {
+		const formatedDate : string = element.created_at.slice(0, 10)
 		console.log(
-			`${element.id}  ${element.created_at}  ${element.description}  ${element.ammount}`,
+			`${element.id}   ${formatedDate}  ${element.description}  ${element.ammount}`,
 		);
 	}
 }
@@ -63,7 +64,26 @@ if (argv[2] !== undefined) {
 				if (typeof argv[4] === "string") {
 					const cleanedArgv: string = argv[4].trim();
 					if (cleanedArgv !== "") {
-						// finir les conditions
+						if (argv[5] === "--amount"){
+							const amount = Number(argv[6])
+							if (!Number.isNaN(amount)){
+								const now = new Date()
+								const nowInString = now.toISOString()
+								const newExpense: Expense = {
+									id : expenseID,
+									ammount : amount,
+									description : argv[4],
+									created_at : nowInString,
+								}
+								expenses.push(newExpense)
+								await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
+								expenseID++
+							} else {
+								console.log("amount must be a valid number.");
+							}
+						} else {
+							console.log("missing --amount argument.");
+						}
 					} else {
 						console.log("The description cannot be empty.");
 					}
@@ -87,12 +107,19 @@ if (argv[2] !== undefined) {
 			}
 			break;
 		case "delete":
-			if (argv[3] === "--id" && typeof argv[4] === "number") {
-				if (Number.isInteger(argv[4])) {
-					deleteExpense(argv[4]);
+			if (argv[3] === "--id") {
+				const id: number = Number(argv[4])
+				if (!Number.isNaN(id)){
+					if (Number.isInteger(id)) {
+						deleteExpense(id);
+					} else {
+						console.log("ID must be an integer.");
+					}
 				} else {
-					console.log("ID must be an integer.");
+					console.log("ID must be a valid number.");
 				}
+			} else {
+				console.log("missing --id argument")
 			}
 			break;
 		default:
