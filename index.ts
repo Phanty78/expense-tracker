@@ -3,12 +3,13 @@ interface Expense {
 	ammount: number;
 	description: string;
 	created_at: string;
+	updated_at: string;
 }
 
 function displayExpenses(): void {
 	console.log("ID  Date        Description  Amount");
 	for (const element of expenses) {
-		const formatedDate : string = element.created_at.slice(0, 10)
+		const formatedDate: string = element.created_at.slice(0, 10);
 		console.log(
 			`${element.id}   ${formatedDate}  ${element.description}  ${element.ammount}`,
 		);
@@ -31,6 +32,20 @@ async function deleteExpense(id: number): Promise<void> {
 			expenses.splice(index, 1);
 			await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
 			console.log(`Expense ID ${id} successfully deleted.`);
+		}
+	} else {
+		console.log("This expense doesn't exist.");
+	}
+}
+
+async function updateExpense(id: number, argv: Array): Promise<void> {
+	const foundExpense = expenses.find((element) => element.id === id);
+	if (foundExpense !== undefined) {
+		const index = expenses.findIndex((item) => item.id === id);
+		if (index !== -1) {
+			// logique a finaliser
+			await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
+			console.log(`Expense ID ${id} successfully updated.`);
 		}
 	} else {
 		console.log("This expense doesn't exist.");
@@ -64,21 +79,25 @@ if (argv[2] !== undefined) {
 				if (typeof argv[4] === "string") {
 					const cleanedArgv: string = argv[4].trim();
 					if (cleanedArgv !== "") {
-						if (argv[5] === "--amount"){
-							const amount = Number(argv[6])
-							if (!Number.isNaN(amount)){
-								const now = new Date()
-								const nowInString = now.toISOString()
+						if (argv[5] === "--amount") {
+							const amount = Number(argv[6]);
+							if (!Number.isNaN(amount)) {
+								const now = new Date();
+								const nowInString = now.toISOString();
 								const newExpense: Expense = {
-									id : expenseID,
-									ammount : amount,
-									description : argv[4],
-									created_at : nowInString,
-								}
-								expenses.push(newExpense)
-								await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
-								console.log(`Expense added successfully (ID: ${expenseID})`)
-								expenseID++
+									id: expenseID,
+									ammount: amount,
+									description: argv[4],
+									created_at: nowInString,
+									updated_at: nowInString,
+								};
+								expenses.push(newExpense);
+								await Bun.write(
+									"expenses.json",
+									JSON.stringify(expenses, null, 2),
+								);
+								console.log(`Expense added successfully (ID: ${expenseID})`);
+								expenseID++;
 							} else {
 								console.log("amount must be a valid number.");
 							}
@@ -109,8 +128,8 @@ if (argv[2] !== undefined) {
 			break;
 		case "delete":
 			if (argv[3] === "--id") {
-				const id: number = Number(argv[4])
-				if (!Number.isNaN(id)){
+				const id: number = Number(argv[4]);
+				if (!Number.isNaN(id)) {
 					if (Number.isInteger(id)) {
 						deleteExpense(id);
 					} else {
@@ -120,7 +139,27 @@ if (argv[2] !== undefined) {
 					console.log("ID must be a valid number.");
 				}
 			} else {
-				console.log("missing --id argument")
+				console.log("missing --id argument");
+			}
+			break;
+		case "update":
+			if (argv[3] === "--id") {
+				const id: number = Number(argv[4]);
+				if (!Number.isNaN(id)) {
+					if (Number.isInteger(id)) {
+						if (argv[5] === "--description" || argv[5] === "--amount") {
+							updateExpense(id, argv);
+						} else {
+							console.log("missing arguments");
+						}
+					} else {
+						console.log("ID must be an integer.");
+					}
+				} else {
+					console.log("ID must be a valid number.");
+				}
+			} else {
+				console.log("missing --id argument");
 			}
 			break;
 		default:
