@@ -43,9 +43,33 @@ async function updateExpense(id: number, argv: Array): Promise<void> {
 	if (foundExpense !== undefined) {
 		const index = expenses.findIndex((item) => item.id === id);
 		if (index !== -1) {
-			// logique a finaliser
-			await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
-			console.log(`Expense ID ${id} successfully updated.`);
+			if (argv.includes("--description") && argv.includes("--amount")) {
+				// a finaliser
+			} else if (argv.includes("--description") && !argv.includes("--amount")) {
+				const description: string = argv[6];
+				if (typeof description === "string") {
+					const now = new Date();
+					const nowInString = now.toISOString();
+					foundExpense.description = description;
+					foundExpense.updated_at = nowInString;
+					await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
+					console.log(`Expense ID ${id} description successfully updated.`);
+				} else {
+					console.log("Amount must be a valid string.");
+				}
+			} else if (argv.includes("--amount") && !argv.includes("--description")) {
+				const amount: number = Number(argv[6]);
+				if (!Number.isNaN(amount)) {
+					const now = new Date();
+					const nowInString = now.toISOString();
+					foundExpense.ammount = amount;
+					foundExpense.updated_at = nowInString;
+					await Bun.write("expenses.json", JSON.stringify(expenses, null, 2));
+					console.log(`Expense ID ${id} amount successfully updated.`);
+				} else {
+					console.log("Amount must be a valid number.");
+				}
+			}
 		}
 	} else {
 		console.log("This expense doesn't exist.");
